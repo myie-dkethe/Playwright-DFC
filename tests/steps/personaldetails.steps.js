@@ -7,8 +7,7 @@ import { loginUser } from "./signin.steps";
 const { Before, Given, When, Then, After } = createBdd(test);
 
 Given('the user is on personal details screen',  async ({signInPage,personalDetailsPage}) => {
- const pin = process.env.PIN1;
-    await loginUser(signInPage, pin);
+    await loginUser(signInPage);
    await personalDetailsPage.servicesMenu.click();
    await personalDetailsPage.personalDetailsLink.click();
     await expect(personalDetailsPage.personalDetailsSection).toBeVisible();

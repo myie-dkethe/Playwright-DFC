@@ -7,25 +7,40 @@ import { loginUser } from "./signin.steps";
 
 const { Before, Given, When, Then, After } = createBdd(test);
 
+// Picks the first open (non-closed) account in the "Related account" dropdown, unless one is already selected.
+async function selectFirstOpenAccount(messagePage) {
+  const select = messagePage.relatedAccount;
+  await select.waitFor({ state: 'visible' });
+  if (await select.inputValue()) return;
+  const options = await select.locator('option').evaluateAll(opts =>
+    opts.map(o => ({ value: o.value, text: o.textContent.trim() })));
+  const open = options.find(o => o.value && !/closed account/i.test(o.text));
+  if (!open) throw new Error('No open account available in the Related account dropdown');
+  await select.selectOption(open.value);
+}
+
+async function sendNewMessage(messagePage) {
+  await messagePage.sendNewMessageBtn.click();
+  await selectFirstOpenAccount(messagePage);
+  await messagePage.subject.selectOption('Payment query');
+  await messagePage.message.fill("This is a test message");
+  await messagePage.sendMessageBtn.click();
+}
+
 
 Given('the user is on messages screen',  async ({signInPage,messagePage}) => {
- const pin = process.env.PIN1 || "123123";
-  await loginUser(signInPage, pin);
+  await loginUser(signInPage);
  await messagePage.messagesMenu.click();
  // await expect(messagePage.sendNewMessageBtn).toBeVisible();
 });
 
 When('the user creates a new message and sends', async ({messagePage}) => {
-    await messagePage.sendNewMessageBtn.click();
-    await messagePage.relatedAccount.selectOption('xPJXS0JSVp/hesKUtzr8BRRGU2GNlRmIJlK6dKqz1Lc=');
-    await messagePage.subject.selectOption('Payment query');
-    await messagePage.message.fill("This is a test message");
-    await messagePage.sendMessageBtn.click();
+    await sendNewMessage(messagePage);
 });
 
 When('the user sends message', async ({messagePage}) => {
     //await messagePage.sendNewMessageBtn.click();
-    await messagePage.relatedAccount.selectOption('xPJXS0JSVp/hesKUtzr8BRRGU2GNlRmIJlK6dKqz1Lc=');
+    await selectFirstOpenAccount(messagePage);
     await messagePage.subject.selectOption('Payment query');
     await messagePage.message.fill("This is a test message");
     await messagePage.sendMessageBtn.click();
@@ -59,7 +74,14 @@ Then('mandatory fields missing error message is displayed for send new message',
 });
 
 When('the user clicks on the message', async ({messagePage}) => {
-      await messagePage.messageThread1.click();
+  // If the inbox is empty, create a message first so there is a thread to open.
+  const hasThread = await messagePage.messageThread1.waitFor({ state: 'visible', timeout: 10000 })
+    .then(() => true, () => false);
+  if (!hasThread) {
+    await sendNewMessage(messagePage);
+    await messagePage.returntomessagesBtn.click();
+  }
+  await messagePage.messageThread1.click();
 });
 
 When('user clicks on reply', async ({messagePage}) => {

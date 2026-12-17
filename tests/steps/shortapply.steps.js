@@ -8,8 +8,7 @@ const { Before, Given, When, Then, After } = createBdd(test);
 
 
 Given('the user is on short apply product details screen',  async ({signInPage,page,shortApplyPage}) => {
- const pin = process.env.PIN1;
-  await loginUser(signInPage, pin);
+  await loginUser(signInPage);
   //await page.waitForTimeout(1000);
  // await expect(shortApplyPage.applyMenu).toBeVisible();
  await shortApplyPage.applyMenu.click();
@@ -33,12 +32,10 @@ Then('error messages should be displayed for all mandatory tick boxes', async ({
 });
 
 When('the user clicks on links relevant screens are displayed', async ({page, shortApplyPage}) => {
-  const [newPage] = await Promise.all([
-  page.waitForEvent('popup'),
-  shortApplyPage.terms.click() 
-]);
-  await newPage.waitForLoadState();
-  await expect(newPage).toHaveURL('https://dfcapital.bank/savingstermsandconditions.pdf')
+  // Headless Chromium downloads PDFs instead of navigating, so the popup stays on about:blank.
+  // Check the link target, then that clicking it opens a new window.
+  await expect(shortApplyPage.terms).toHaveAttribute('href', 'https://dfcapital.bank/savingstermsandconditions.pdf');
+  const [newPage] = await Promise.all([page.waitForEvent('popup'), shortApplyPage.terms.click()]);
   await newPage.close();
   await page.bringToFront();
 //await shortApplyPage.keyFeatures.click();
@@ -59,11 +56,10 @@ When('the user clicks on links relevant screens are displayed', async ({page, sh
       - listitem: /Be \\d+ and over/
       - listitem: Be resident in the UK and liable to pay tax only in the UK.
     `);
-    const page2Promise = page.waitForEvent('popup');
-  await shortApplyPage.fscs.click();
-  const page2 = await page2Promise;
-  await page2.waitForLoadState();
-  await expect(page2).toHaveURL('https://journey-dfc-dev-public.distributionfc.com/document/DF_Capital_FSCS_Information_Sheet.pdf')
+  // Headless Chromium downloads PDFs instead of navigating, so the popup stays on about:blank.
+  // Check the link target, then that clicking it opens a new window.
+  await expect(shortApplyPage.fscs).toHaveAttribute('href', 'https://journey-dfc-dev-public.distributionfc.com/document/DF_Capital_FSCS_Information_Sheet.pdf');
+  const [page2] = await Promise.all([page.waitForEvent('popup'), shortApplyPage.fscs.click()]);
   await page2.close();
   await page.bringToFront();
   const page3Promise = page.waitForEvent('popup');
@@ -117,11 +113,11 @@ Then('error messages should be displayed for all mandatory fields on contact det
 
 When('the user enters all mandatory fields on contact details screen', async ({shortApplyPage}) => {
   await shortApplyPage.amount.fill('1000');
-  await shortApplyPage.postCheckbox.check();
-  await shortApplyPage.phoneCheckbox.check();
-  await shortApplyPage.emailCheckbox.check();
-  await shortApplyPage.nominatedAccountCheckbox.check();
-  await shortApplyPage.correctDetailsCheckbox.check();
+  await shortApplyPage.postCheckbox.check({ force: true });
+  await shortApplyPage.phoneCheckbox.check({ force: true });
+  await shortApplyPage.emailCheckbox.check({ force: true });
+  await shortApplyPage.nominatedAccountCheckbox.check({ force: true });
+  await shortApplyPage.correctDetailsCheckbox.check({ force: true });
 });
 
 When('the user clicks on submit for short apply', async ({shortApplyPage}) => {

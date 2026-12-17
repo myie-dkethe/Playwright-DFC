@@ -2,22 +2,24 @@ export class NominatedAccountPage {
   constructor(page) {
     this.page = page;
 
-    // Main content
-    this.mainContent = page.locator('#main-content');
-    this.messagingContainer = page.locator('#messaging-twoway-container');
+    // Move Money -> Nominated Accounts
+    this.moveMoneyMenu = page.locator('#move-money-menu-item');
+    this.moveMoneyHeading = page.getByRole('heading', { name: 'Move money', level: 1 });
+    this.nominatedAccountsLink = page.getByRole('link', { name: 'Nominated Accounts' });
+
+    // Nominated account screen
+    this.heading = page.getByRole('heading', { name: 'Your nominated account', level: 1 });
+    this.withdrawalAccount = page.locator('#accountType');
+    this.accountDetailsHeading = page.getByRole('heading', { name: 'Account details', level: 2 });
+    this.accountHolderName = page.locator('dt:has-text("Account holder name") + dd');
+    this.accountNumber = page.locator('dt:has-text("Account number") + dd');
+    this.sortCode = page.locator('dt:has-text("Sort code") + dd');
+    this.changeDetailsBtn = page.locator('#change-details-button');
+    this.backToAccountsBtn = page.locator('#back-to-accounts-button');
+
+    // Message confirmation (kept from the original page object)
     this.confirmationSection = page.locator('#new-message-confirmation');
-
-    // Confirmation details
-    this.confirmationTitle = page.locator('#new-message-confirmation h1');
-    this.confirmationText = page.locator('#new-message-confirmation p');
-    this.relatedAccount = page.locator('#new-message-confirmation dd:has-text("Account ending")');
-    this.referenceNumber = page.locator('#new-message-confirmation dd:has-text("Reference")');
-    this.messageList = page.locator('#new-message-confirmation .messages-list');
-
-    // "Return to messages" button
     this.returnToMessagesBtn = page.locator('#new-message-confirmation-back');
-
-    // Contact us link in aside
     this.contactUsLink = page.locator('#link-contact-us');
   }
 }
